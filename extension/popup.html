@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مُحمِّل الفيديو</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    width: 348px; margin: 0; padding: 14px;
+    font-family: 'Cairo','Segoe UI',Tahoma,sans-serif; direction: rtl;
+    background: #0b1220; color: #e8eefc;
+  }
+  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .logo { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+    background: linear-gradient(140deg,#0ea5e9,#22d3ee); }
+  .logo svg { width: 15px; height: 15px; }
+  .head b { font-size: 13.5px; }
+  .status { margin-inline-start: auto; font-size: 11px; color: #93a4c4; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #93a4c4; }
+  .dot.on { background: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
+  .dot.off { background: #fbbf24; }
+  input[type=url], select {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #24375a;
+    background: #0c1729; color: #e8eefc; font-family: inherit; font-size: 12.5px;
+  }
+  input[type=url] { direction: ltr; text-align: left; }
+  .row { margin-top: 8px; }
+  button {
+    width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 0;
+    font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg,#0ea5e9,#22d3ee); color: #04121f;
+  }
+  button.ghost { background: #16233c; color: #e8eefc; border: 1px solid #24375a; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .muted { color: #93a4c4; font-size: 11.5px; line-height: 1.7; }
+  .bar { height: 7px; border-radius: 999px; background: #0a1526; border: 1px solid #24375a; overflow: hidden; margin-top: 10px; }
+  .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg,#0ea5e9,#22d3ee); transition: width .3s; }
+  .stats { display: flex; justify-content: space-between; font-size: 11px; color: #93a4c4; margin-top: 5px; }
+  .box { background: #0c1729; border: 1px solid #24375a; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 11.5px; line-height: 1.8; }
+  .box.err { border-color: #7b2c3b; background: rgba(251,113,133,.09); color: #ffd0d8; }
+  .box.ok { border-color: #1f6f56; background: rgba(52,211,153,.09); color: #c9f7e5; }
+  code { direction: ltr; display: inline-block; background: rgba(0,0,0,.35); padding: 2px 6px; border-radius: 6px; font-size: 11px; }
+  a { color: #38bdf8; text-decoration: none; }
+  .hist { list-style: none; margin: 8px 0 0; padding: 0; }
+  .hist li { font-size: 11.5px; color: #93a4c4; padding: 6px 0; border-top: 1px solid #1c2c48;
+    display: flex; gap: 8px; align-items: baseline; }
+  .hist li:first-child { border-top: 0; }
+  .hist b { color: #c3d2ec; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+  .sep { height: 1px; background: #1c2c48; margin: 12px 0 4px; }
+  label.toggle { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: #93a4c4; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#04121f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14"/></svg>
+    </div>
+    <b>مُحمِّل الفيديو</b>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">بيفحص…</span></div>
+  </div>
+
+  <div id="app">
+    <input type="url" id="url" placeholder="https://www.youtube.com/watch?v=…">
+    <div class="row" id="infoRow"></div>
+    <div id="prog"></div>
+    <div class="sep"></div>
+    <div class="muted">آخر التحميلات</div>
+    <ul class="hist" id="hist"></ul>
+    <label class="toggle"><input type="checkbox" id="anyVideo" checked> اعرض زرار «تحميل» على أي صفحة فيها فيديو</label>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

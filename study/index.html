@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إزاي مواقع تحميل الفيديو بتشتغل — دراسة</title>
+<meta name="description" content="شرح فني وصادق لمعمارية مواقع تحميل الفيديو: yt-dlp و ffmpeg على سيرفر، أو محرّك محلي وإضافة. أسباب الحجب والتحديثات، التكلفة الحقيقية، والحدود القانونية.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M50 24v34m0 0 14-14M50 58 36 44M28 70h44' stroke='%2338bdf8' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1220; --card:#111e35; --card2:#16253f; --line:#24375a;
+    --txt:#e8eefc; --muted:#93a4c4; --brand:#38bdf8; --ok:#34d399; --warn:#fbbf24; --bad:#fb7185;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+    background:radial-gradient(1100px 500px at 80% -10%, rgba(56,189,248,.14), transparent 60%), var(--bg);
+    color:var(--txt); line-height:1.9; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--brand);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:860px;margin:0 auto;padding:26px 18px 80px}
+  .topnav{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:26px}
+  .topnav a{color:var(--muted)}
+  .topnav a:hover{color:var(--brand)}
+  .badge{font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+  h1{font-size:29px;line-height:1.45;margin:0 0 10px;font-weight:800;letter-spacing:-.3px}
+  .lede{font-size:15px;color:#c3d2ec;margin:0 0 8px}
+  .meta{font-size:12px;color:var(--muted)}
+  h2{font-size:20px;margin:38px 0 12px;font-weight:800;letter-spacing:-.2px}
+  h2 .num{color:var(--brand);font-size:14px;font-weight:700;margin-inline-end:8px}
+  h3{font-size:15.5px;margin:22px 0 6px;font-weight:700;color:#dce8fb}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 14px;padding-inline-start:22px}
+  li{margin-bottom:7px}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:16px;padding:20px;margin:16px 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .arch{background:#0c1729;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .arch h4{margin:0 0 6px;font-size:14px}
+  .arch .tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;margin-bottom:8px;
+    background:rgba(56,189,248,.12);color:#9fdcff;border:1px solid #2f6fa8}
+  .arch .tag.warn{background:rgba(251,191,36,.10);color:#ffd9a8;border-color:#6b4a12}
+  .arch .tag.ok{background:rgba(52,211,153,.10);color:#a7f3d0;border-color:#1f6f56}
+  .arch p{font-size:12.5px;color:var(--muted);margin:0}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{color:#c3d2ec;font-weight:700;font-size:12.5px;background:#0e1c31}
+  td{color:#c9d6ec}
+  .yes{color:var(--ok);font-weight:700} .no{color:var(--bad);font-weight:700} .mid{color:var(--warn);font-weight:700}
+  .note{border-inline-start:3px solid var(--brand);background:rgba(56,189,248,.06);
+    padding:12px 14px;border-radius:0 10px 10px 0;font-size:13px;color:#c9d9f2;margin:16px 0}
+  .note.warn{border-color:var(--warn);background:rgba(251,191,36,.07)}
+  .note.bad{border-color:var(--bad);background:rgba(251,113,133,.07)}
+  .note.ok{border-color:var(--ok);background:rgba(52,211,153,.07)}
+  code{direction:ltr;display:inline-block;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px;font-size:12px}
+  .flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin:10px 0}
+  .flow span{background:#0c1729;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:#c3d2ec}
+  .flow i{color:#3d5a86;font-style:normal}
+  .toc{background:#0c1729;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:20px 0}
+  .toc b{font-size:13px;color:#c3d2ec;display:block;margin-bottom:6px}
+  .toc ol{margin:0;font-size:13px;color:var(--muted)}
+  .src{font-size:12.5px;color:var(--muted)}
+  .src li{margin-bottom:6px;word-break:break-word}
+  .verdict{border:1px solid #1f6f56;background:rgba(52,211,153,.07);border-radius:14px;padding:18px;margin:18px 0}
+  .verdict b{color:#a7f3d0}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:#6f81a3}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topnav">
+    <a href="../">← مُحمِّل الفيديو</a>
+    <span class="badge">دراسة</span>
+    <span style="margin-inline-start:auto">آخر تحديث: 14 ديسمبر 2026</span>
+  </div>
+
+  <h1>إزاي مواقع تحميل الفيديو بتشتغل</h1>
+  <p class="lede">المعمارية الحقيقية، أسباب إن المواقع بتقع بعد شهور، التكلفة اللي محدش بيقولها، والحدود القانونية — وإيه الأنسب لحالتك تحديدًا.</p>
+  <p class="meta">الدراسة دي مكتوبة على أساس تجربة عملية: بنينا محرّك تحميل محلي وإضافة كروم، وجرّبنا التحميل من شبكة سيرفرات ومن جهاز عادي. الأرقام اللي هنا من مصادر مذكورة في الآخر.</p>
+
+  <div class="toc">
+    <b>المحتوى</b>
+    <ol>
+      <li>الخلاصة في نصف دقيقة</li>
+      <li>الأنماط الثلاثة للمعمارية</li>
+      <li>ليه مواقع التحميل بتقع (الأسباب التقنية)</li>
+      <li>اللي بيحتاجه السيرفر فعلًا: تكلفة ومخاطر</li>
+      <li>القانوني: المسموح والمخاطرة</li>
+      <li>إيه الأنسب لحالتك</li>
+      <li>المصادر</li>
+    </ol>
+  </div>
+
+  <h2><span class="num">01</span>الخلاصة في نصف دقيقة</h2>
+  <ul>
+    <li>كل مواقع التحميل تقريبًا هي غلاف حول <b>yt-dlp</b> (أو مشابه) + <b>ffmpeg</b>. مفيش سحر تاني.</li>
+    <li>اللي بيفرّق بين موقع ناجح وموقع بيموت هو <b>منين الطلب بيطلع</b> (عنوان IP) و<b>مين بيحدّث الكود باستمرار</b>.</li>
+    <li>يوتيوب بيعامل عناوين مراكز البيانات (AWS / GCP / VPS) كروبوتات، ويردّ بـ «Sign in to confirm you're not a bot» أو 403. جرّبنا ده بنفسنا.</li>
+    <li>الحل الوحيد اللي بيثبت لموقع عام هو <b>بروكسي سكني مدفوع</b> + كوكيز + تحديث مستمر — يعني تكلفة شهرية ومخاطر قانونية.</li>
+    <li>لو الاستخدام شخصي، <b>المحرّك المحلي على جهازك</b> أوفر وأأمن وأثبت: صفر تكلفة، عنوانك سكني أصلًا، ومفيش محتوى محمي مستضاف عندك.</li>
+  </ul>
+
+  <h2><span class="num">02</span>الأنماط الثلاثة للمعمارية</h2>
+
+  <div class="grid">
+    <div class="arch">
+      <span class="tag">الأكثر شيوعًا</span>
+      <h4>أ) موقع مركزي (سيرفر)</h4>
+      <p>واجهة ويب → سيرفر يشغّل yt-dlp → ffmpeg يدمج → الملف يترفع للمستخدم أو يتخزن مؤقتًا.</p>
+    </div>
+    <div class="arch">
+      <span class="tag ok">اللي بنيناه</span>
+      <h4>ب) محرّك محلي + إضافة</h4>
+      <p>إضافة/تطبيق على جهازك بيتكلم مع محرّك صغير على <code>127.0.0.1</code>. التحميل بيتم من شبكتك انت.</p>
+    </div>
+    <div class="arch">
+      <span class="tag warn">مكلف</span>
+      <h4>ج) API جاهز</h4>
+      <p>تشتري تحميل من خدمة وسيطة. أسرع في البداية، وأغلى مع الوقت، وبتفقد التحكم في الجودة والخصوصية.</p>
+    </div>
+  </div>
+
+  <h3>أ) موقع مركزي</h3>
+  <div class="flow">
+    <span>مستخدم</span><i>→</i><span>واجهة ويب</span><i>→</i><span>طابور مهام</span><i>→</i><span>yt-dlp + ffmpeg</span><i>→</i><span>تخزين مؤقت</span><i>→</i><span>رابط تحميل</span>
+  </div>
+  <p>الشكل ده بيحتاج: سيرفر بموارد كافية (الدمج بـ ffmpeg بيأكل معالج)، مساحة تخزين، نظام طوابير عشان مايتقفلش، و<b>بروكسي سكني</b> عشان يوتيوب مايعاملهوش كبوت. وأهم حاجة: حد يحدّث yt-dlp كل ما يوتيوب يغيّر حاجة — وده بيحصل كل أسابيع.</p>
+  <p class="note">لو السيرفر بيحمّل من غير بروكسي سكني، النتيجة المعتادة: يشتغل كام ساعة أو كام يوم بعد ما تفتح السيرفر، وبعدين يبدأ يرد 403 أو يطلب تأكيد إنك مش بوت. المشكلة مش في الكود، في سمعة عنوان الـ IP.</p>
+
+  <h3>ب) محرّك محلي + إضافة</h3>
+  <div class="flow">
+    <span>صفحة يوتيوب</span><i>→</i><span>إضافة كروم</span><i>→</i><span>محرّك على 127.0.0.1</span><i>→</i><span>yt-dlp + ffmpeg</span><i>→</i><span>ملف على جهازك</span>
+  </div>
+  <p>الطلب بيطلع من عنوانك انت (سكني/موبايل)، فمفيش حجب مراكز بيانات من الأساس. مفيش سيرفر يعمل عليه ضغط، ومفيش محتوى محمي متخزن على استضافة باسمك، ومفيش تكلفة شهرية. العيب الوحيد الحقيقي: لازم تشغّل المحرّك، والملف بينزل على الجهاز اللي شغّال عليه — مش هتقدر تبعت لحد رابط ويحمّل من غير ما يشغّل هو كمان.</p>
+
+  <h3>ج) API جاهز</h3>
+  <p>خدمات بتوفر لك endpoint بيرجّع رابط الملف مقابل اشتراك أو رصيد. بتختصر شهور تطوير، لكن: التكلفة بتزيد مع الاستخدام، الجودة والجودات المتاحة بتتحكم فيها الخدمة، خصوصية الرابط مش مضمونة، والخدمة نفسها معرّضة تقفل في أي وقت لأنها بتواجه نفس ضغط الحجب.</p>
+
+  <table>
+    <tr><th>المعيار</th><th>موقع مركزي</th><th>محرّك محلي</th><th>API جاهز</th></tr>
+    <tr><td>تكلفة التشغيل</td><td class="no">سيرفر + بروكسي سكني</td><td class="yes">صفر</td><td class="mid">اشتراك/رصيد</td></tr>
+    <tr><td>احتمال الحجب</td><td class="no">عالي بدون بروكسي</td><td class="yes">منخفض (شبكة المستخدم)</td><td class="mid">بيتحمله المزوّد</td></tr>
+    <tr><td>الخصوصية</td><td class="mid">الرابط بيعدّي على سيرفرك</td><td class="yes">كل حاجة على جهازك</td><td class="no">الرابط عند طرف تالت</td></tr>
+    <tr><td>المسؤولية القانونية</td><td class="no">انت اللي بتستضيف الخدمة</td><td class="yes">استخدام شخصي على جهازك</td><td class="mid">مشتركة/غامضة</td></tr>
+    <tr><td>الجهد المستمر</td><td class="no">تحديثات ومراقبة 24/7</td><td class="yes">تحديث أمر واحد</td><td class="yes">شبه صفر</td></tr>
+    <tr><td>مناسب للمشاركة العامة</td><td class="yes">أيوه</td><td class="no">لأ (كل واحد يشغّل عنده)</td><td class="mid">أيوه بحدود الرصيد</td></tr>
+  </table>
+
+  <h2><span class="num">03</span>ليه مواقع التحميل بتقع</h2>
+
+  <h3>1) حجب عناوين مراكز البيانات</h3>
+  <p>يوتيوب وباقي المنصات بتقيّم كل طلب بدرجة ثقة مبنية على عنوان IP. عناوين البيت والموبايل بتعدّي، وعناوين AWS وGCP وAzure وOVH وأغلب VPS بتتعامل كأتمتة. النتيجة: نفس الأمر ونفس إصدار yt-dlp بينجح على اللابتوب وبيفشل على السيرفر.</p>
+  <p class="note bad">جرّبنا ده بنفسنا في المشروع ده: من شبكة سيرفرات، يوتيوب رد على كل عملاء yt-dlp (الافتراضي، tv، android_vr، web_safari، mweb) برسالة «Sign in to confirm you're not a bot». ومن شبكة GitHub Actions — نفس الرد. الرسالة دي مش باج في الأداة، هي رفض من الموقع.</p>
+
+  <h3>2) يوتيوب بيتغيّر باستمرار</h3>
+  <p>المنصة بتغيّر في المشغّل وأنظمة التوقيع والتقسيم (streams منفصلة، رموز، تغييرات في الـ player) بشكل دوري. أي موقع مركزي معناه إن حد لازم يتابع إصدارات yt-dlp ويرفع التحديث بسرعة، وإلا الموقع «بيموت» في يوم. المشروع المحلي بيتحدّث بأمر واحد: <code>pip install -U yt-dlp</code>.</p>
+
+  <h3>3) الكوكيز والجلسات</h3>
+  <p>تمرير كوكيز حساب مسجّل بيرفع درجة الثقة، بس بيربط التحميل بالحساب: أتمتة من عنوان مركز بيانات هي أسرع طريق لتحذير أو حظر الحساب. ولو الكوكيز بتاعتك انت، فأنت اللي بتخاطر بحسابك — وده مش حل ننصح بيه لموقع عام بيخدم ناس تانية.</p>
+  <p class="note warn">قاعدة عندنا في المشروع: مفيش أي طلب من المستخدم يبعت كوكيز أو جلسة متصفح. الكوكيز بتتقرأ من متصفحه على جهازه هو، لمصلحته هو، وبتتحط على المحرّك المحلي عنده.</p>
+
+  <h3>4) حدود المعدل والتكلفة</h3>
+  <p>موقع عام بيجمع طلبات كتير من عنوان واحد، فبيتصنّف أسرع. وكمان التكلفة الحقيقية مش السيرفر بس: الترافيك. فيديو 1080p مدته 10 دقايق ممكن يبقى 100–200 ميجا، والترافيك بيتضاعف (تحميل من المصدر + رفع للمستخدم).</p>
+
+  <h3>5) الضغط القانوني</h3>
+  <p>مواقع التحميل بتستقبل شكاوى حقوق نشر وإشعارات إزالة، وبعدها بتقفل الاستضافة أو الدومين أو حساب الدفع. المشروع المحلي مش معرّض للحاجات دي لأنه مش بيستضيف ولا بيوزّع حاجة.</p>
+
+  <h2><span class="num">04</span>اللي بيحتاجه السيرفر فعلًا (وتكلفته)</h2>
+  <table>
+    <tr><th>المكوّن</th><th>ليه</th><th>التكلفة الواقعية</th></tr>
+    <tr><td>بروكسي سكني</td><td>عشان الطلب يطلع من عنوان «شخص» مش مركز بيانات</td><td>وسيط حوالي <b>$3–5 لكل جيجا</b> حسب حجم الشراء (ديسمبر 2026)</td></tr>
+    <tr><td>سيرفر بمعالج كافي</td><td>الدمج بـ ffmpeg بيستهلك CPU</td><td>من بضع دولارات شهريًا لسيرفر صغير، وأكتر مع الاستخدام</td></tr>
+    <tr><td>تخزين مؤقت</td><td>الملف لازم يبقى متاح لحد ما المستخدم ينزّله</td><td>بيزيد مع حجم الملفات ومدة الاحتفاظ</td></tr>
+    <tr><td>تحديث مستمر</td><td>yt-dlp بيتحدّث باستمرار</td><td>وقت ومتابعة، أو أتمتة</td></tr>
+    <tr><td>كوكيز/حسابات</td><td>لو الموقع بيطلب تسجيل دخول</td><td>مخاطرة على الحساب نفسه</td></tr>
+  </table>
+  <p>المعادلة البسيطة: كل جيجا تحميل بتكللك سعر البروكسي السكني + ترافيك السيرفر. فيديو واحد 200 ميجا = جزء من دولار. لو الاستخدام شخصي، الرقم ده مش منطقي تدفعه شهريًا عشان تنزّل كام فيديو.</p>
+
+  <h2><span class="num">05</span>القانوني: المسموح والمخاطرة</h2>
+  <ul>
+    <li><b>شروط الاستخدام</b>: أغلب المنصات بتمنع التحميل غير المسموح في شروطها. مخالفة الشروط مش جريمة في حد ذاتها في معظم الحالات، لكنها بتخلي حسابك معرّض للإجراءات.</li>
+    <li><b>حقوق النشر</b>: تحميل محتوى محمي للاستخدام الشخصي نطاق قانوني متغيّر من بلد لبلد، لكن <b>إعادة النشر أو التوزيع أو الربح</b> بدون ترخيص مخاطرة حقيقية.</li>
+    <li><b>DRM</b>: فك التشفير أو التحايل على الحماية التقنية ممنوع في قوانين كتير (زي DMCA في أمريكا). مش بنعمل ده ولا بنقترحه.</li>
+    <li><b>الاستضافة</b>: لو عندك موقع بيخدم الناس، انت اللي بتستقبل الإشعارات، مش المستخدم.</li>
+  </ul>
+  <p class="note">القاعدة العملية: نزّل اللي ليك حق تحميله — محتواك، محتوى مرخّص (Creative Commons مثلًا)، أو محتوى المنصة نفسها سمحت بتحميله. الأداة مش بتتخطى أي حماية، ولو الرابط محمي بـ DRM بترفض وتقول السبب.</p>
+
+  <h2><span class="num">06</span>إيه الأنسب لحالتك</h2>
+  <div class="verdict">
+    <b>التوصية: محرّك محلي على جهازك + إضافة كروم.</b>
+    <p style="margin:8px 0 0">لأن استخدامك شخصي، والأداة بتحتاج شبكة نظيفة (شبكتك انت)، ومفيش داعي تدفع بروكسي سكني وسيرفر شهريًا عشان تنزّل فيديو.</p>
+  </div>
+  <table>
+    <tr><th>لو هدفك</th><th>الأنسب</th></tr>
+    <tr><td>تنزّل فيديوهات لنفسك على جهازك</td><td class="yes">محرّك محلي + إضافة (جاهز في الريبو)</td></tr>
+    <tr><td>تنزّل من غير ما تفتح الطرفية أحيانًا</td><td class="mid">مسار GitHub Actions المجاني (شغال للمواقع اللي بتسمح، بطيء، 7 أيام احتفاظ)</td></tr>
+    <tr><td>خدمة عامة لناس تانية</td><td class="no">مش بنصح بيه: بروكسي سكني + سيرفر + مسؤولية قانونية + صيانة مستمرة</td></tr>
+    <tr><td>محتوى محمي بـ DRM</td><td class="no">مش بنعمله ولا بنقترح طريقة لعمله</td></tr>
+  </table>
+  <p>الأداة والكود موجودين على <a href="https://github.com/nxeg/video-downloader" target="_blank" rel="noopener">GitHub</a>، والصفحة على <a href="../">nxeg.github.io/video-downloader</a>، وسجل الاختبارات الفعلي في <a href="https://github.com/nxeg/video-downloader/blob/main/VERIFIED.md" target="_blank" rel="noopener">VERIFIED.md</a>.</p>
+
+  <h2><span class="num">07</span>المصادر</h2>
+  <ul class="src">
+    <li>ytdlp.org — «yt-dlp works locally but not on my server»: شرح سمعة عنوان الـ IP والحلول الواقعية — <a href="https://ytdlp.org/guides/yt-dlp-blocked-on-server" target="_blank" rel="noopener">ytdlp.org/guides/yt-dlp-blocked-on-server</a></li>
+    <li>yt-dlp على GitHub — تقارير «Sign in to confirm you're not a bot» و403 على السيرفرات: <a href="https://github.com/yt-dlp/yt-dlp/issues/13067" target="_blank" rel="noopener">issue #13067</a> و<a href="https://github.com/yt-dlp/yt-dlp/issues/14195" target="_blank" rel="noopener">issue #14195</a></li>
+    <li>Proxy Costs — أسعار البروكسي السكني لكل جيجا (مراجَعة 4 ديسمبر 2026): <a href="https://proxycosts.com/types/residential-proxies" target="_blank" rel="noopener">proxycosts.com/types/residential-proxies</a></li>
+    <li>تجربة المشروع نفسه: سجل الاختبارات في <a href="https://github.com/nxeg/video-downloader/blob/main/VERIFIED.md" target="_blank" rel="noopener">VERIFIED.md</a> (تحميل حقيقي ناجح، ورفض يوتيوب من شبكة السيرفرات وشبكة GitHub).</li>
+  </ul>
+
+  <footer>
+    الدراسة دي جزء من مشروع <a href="../">مُحمِّل الفيديو</a> — مفيش فيها وعود: مفيش تخطي DRM، ولا حيل ضد أنظمة الحماية، ولا استضافة محتوى محمي.
+  </footer>
+</div>
+</body>
+</html>

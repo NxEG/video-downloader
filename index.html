@@ -280,11 +280,36 @@ run-windows.bat</pre></div>
     <p class="note"><b>مسار سحابي مجاني (اختياري):</b> الريبو فيه GitHub Actions: تشغّل الـ workflow من تبويب Actions، بيدّي رابط فيديو، بينزّله على شبكة GitHub ويرفعه كـ artifact لمدة 7 أيام. اتحقّقنا منه على فيديو حقيقي، لكن يوتيوب بيمنع شبكات السيرفرات (حتى شبكة GitHub). شوف <a href="https://github.com/nxeg/video-downloader/blob/main/VERIFIED.md" target="_blank" rel="noopener">VERIFIED.md</a>.</p>
   </section>
 
+
+  <!-- ══ إضافة كروم ══ -->
+  <section class="card">
+    <h2>إضافة كروم: زرار «تحميل» جوه الصفحة</h2>
+    <p class="sub">زرار صغير بيظهر في صفحات الفيديو، بيفتح لوحة فيها اختيار الجودة والتقدم والسجل. الإضافة بتكلّم نفس المحرّك المحلي على <code style="direction:ltr;display:inline-block">127.0.0.1:8765</code>.</p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+      <a class="btn btn-primary" style="text-decoration:none;display:inline-block;text-align:center"
+         href="https://github.com/NxEG/video-downloader/releases/download/v1.0.0/video-downloader-extension.zip">نزّل الإضافة (zip)</a>
+      <a class="btn btn-ghost" style="text-decoration:none;display:inline-block;text-align:center"
+         href="https://github.com/NxEG/video-downloader/releases/tag/v1.0.0">كل الإصدارات</a>
+    </div>
+
+    <ol class="steps" style="margin-top:14px">
+      <li>فك ضغط الملف — هيطلع مجلد اسمه <code style="direction:ltr;display:inline-block">video-downloader-extension</code>.</li>
+      <li>افتح <code style="direction:ltr;display:inline-block">chrome://extensions</code> وشغّل <b>Developer mode</b>.</li>
+      <li>اضغط <b>Load unpacked</b> واختار المجلد اللي فكيته.</li>
+      <li>شغّل المحرّك (<code style="direction:ltr;display:inline-block">python3 engine/app.py</code>) وافتح أي صفحة فيديو — هيظهر زرار «تحميل» تحت على الشمال.</li>
+    </ol>
+
+    <p class="note">لو المحرّك مش شغّال، اللوحة بتقول بالعربي إزاي تشغّله — مش خطأ صامت. ولو مش عايز الزرار يظهر على كل صفحة، فيه اختيار في الـ popup بيخليه على مواقع الفيديو المعروفة بس.</p>
+    <p class="note bad"><b>حدود بصراحة:</b> يوتيوب وتيك توك مش متحقّقين من عندنا (المنصتين بتحجب شبكات السيرفرات). اختبرنا الإضافة فعليًا على رابط فيديو حقيقي من PeerTube وملف MP4 مباشر. التفاصيل في <a href="https://github.com/nxeg/video-downloader/blob/main/VERIFIED.md" target="_blank" rel="noopener">VERIFIED.md</a>.</p>
+  </section>
+
   <footer>
     استخدمه في المحتوى اللي ليك حق تحميله (محتواك، أو مرخّص مثل Creative Commons) واحترم شروط كل منصة.
     الأداة مش بتتخطى DRM ولا بتكسر حماية، ومش بتستضيف أي محتوى محمي على السيرفر.
     <br>مبني على <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> ·
-    <a href="https://github.com/nxeg/video-downloader" target="_blank" rel="noopener">الكود على GitHub</a>
+    <a href="https://github.com/nxeg/video-downloader" target="_blank" rel="noopener">الكود على GitHub</a> ·
+    <a href="study/">دراسة: إزاي مواقع التحميل بتشتغل</a>
   </footer>
 </div>
 

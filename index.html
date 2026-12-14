@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مُحمِّل الفيديو — أي رابط، جودة تختارها</title>
+<meta name="description" content="واجهة عربية لتحميل الفيديو من أي رابط (يوتيوب، تيك توك، وغيرها) عبر محرّك yt-dlp يعمل على جهازك.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M50 24v34m0 0 14-14M50 58 36 44M28 70h44' stroke='%2338bdf8' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0f1a2e; --card:#111e35; --card2:#16253f;
+    --line:#24375a; --txt:#e8eefc; --muted:#93a4c4;
+    --brand:#38bdf8; --brand2:#22d3ee; --ok:#34d399; --warn:#fbbf24; --bad:#fb7185;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+    background:
+      radial-gradient(1100px 500px at 80% -10%, rgba(56,189,248,.16), transparent 60%),
+      radial-gradient(900px 420px at 10% 0%, rgba(34,211,238,.10), transparent 55%),
+      var(--bg);
+    color:var(--txt); min-height:100vh; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:920px;margin:0 auto;padding:26px 18px 70px}
+
+  /* ── header ── */
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+  .logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(140deg,#0ea5e9,#22d3ee);box-shadow:0 8px 26px rgba(56,189,248,.35);flex:none}
+  .logo svg{width:26px;height:26px}
+  .brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.2px}
+  .brand p{margin:0;font-size:13px;color:var(--muted)}
+  .spacer{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;
+    padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+  .pill.on{color:#c9f7e5;border-color:#1f6f56;background:rgba(52,211,153,.10)}
+  .pill.on .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+  .pill.off{color:#ffd9a8;border-color:#6b4a12;background:rgba(251,191,36,.09)}
+  .pill.off .dot{background:var(--warn)}
+
+  /* ── cards ── */
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px;box-shadow:0 18px 40px -28px rgba(0,0,0,.9)}
+  .card + .card{margin-top:18px}
+  .card h2{font-size:16px;margin:0 0 4px;font-weight:700}
+  .card .sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+
+  /* ── url row ── */
+  .urlrow{display:flex;gap:10px;flex-wrap:wrap}
+  .field{flex:1 1 320px;position:relative;display:flex;align-items:center}
+  .field input{
+    width:100%;padding:15px 46px 15px 16px;border-radius:14px;border:1px solid var(--line);
+    background:#0c1729;color:var(--txt);font-family:inherit;font-size:14.5px;direction:ltr;text-align:left;
+    transition:border-color .15s,box-shadow .15s
+  }
+  .field input::placeholder{color:#5b6c8c;direction:rtl;text-align:right}
+  .field input:focus{outline:none;border-color:#2f6fa8;box-shadow:0 0 0 4px rgba(56,189,248,.12)}
+  .field .paste{position:absolute;inset-inline-end:8px;background:transparent;border:0;color:var(--muted);
+    cursor:pointer;padding:8px;border-radius:10px;display:grid;place-items:center}
+  .field .paste:hover{color:var(--brand);background:rgba(56,189,248,.10)}
+  button{font-family:inherit}
+  .btn{border:0;border-radius:14px;padding:15px 24px;font-size:14.5px;font-weight:700;cursor:pointer;
+    transition:transform .12s,filter .15s,opacity .15s;white-space:nowrap}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:linear-gradient(135deg,#0ea5e9,#22d3ee);color:#04121f;
+    box-shadow:0 10px 26px -10px rgba(56,189,248,.8)}
+  .btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+  .btn-ghost{background:#16233c;color:var(--txt);border:1px solid var(--line)}
+  .btn-ghost:hover:not(:disabled){border-color:#33507e;background:#1a2a47}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:12px}
+  .platforms{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .tag{font-size:12px;padding:5px 11px;border-radius:999px;background:#0e1c31;border:1px solid var(--line);color:var(--muted)}
+
+  /* ── result ── */
+  #result{display:none}
+  #result.show{display:block}
+  .media{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .thumb{width:200px;aspect-ratio:16/9;border-radius:12px;object-fit:cover;background:#0a1526;border:1px solid var(--line);flex:none}
+  .meta{flex:1 1 260px;min-width:0}
+  .meta .title{font-size:15px;font-weight:700;margin:0 0 6px;word-break:break-word;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta .facts{font-size:12.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .control{flex:1 1 200px;min-width:170px}
+  label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0c1729;
+    color:var(--txt);font-family:inherit;font-size:14px;cursor:pointer}
+  select:focus{outline:none;border-color:#2f6fa8}
+
+  /* ── progress ── */
+  #progress{display:none;margin-top:18px}
+  #progress.show{display:block}
+  .bar{height:10px;border-radius:999px;background:#0a1526;overflow:hidden;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#0ea5e9,#22d3ee);transition:width .35s ease}
+  .prow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:8px;gap:10px;flex-wrap:wrap}
+
+  /* ── done ── */
+  #done{display:none;margin-top:18px;border:1px solid #1f6f56;background:rgba(52,211,153,.08);
+    border-radius:14px;padding:16px}
+  #done.show{display:block}
+  #done .file{font-size:13.5px;word-break:break-all;color:#d6fbec;margin-bottom:4px}
+  #done .facts{font-size:12.5px;color:#9fe3c8;margin-bottom:12px}
+  .err{display:none;margin-top:16px;border:1px solid #7b2c3b;background:rgba(251,113,133,.09);
+    border-radius:14px;padding:14px;font-size:13px;color:#ffd0d8}
+  .err.show{display:block}
+  .err code{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px;font-size:12px;direction:ltr;display:inline-block}
+
+  /* ── history ── */
+  .hist{list-style:none;margin:0;padding:0}
+  .hist li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:13px}
+  .hist li:first-child{border-top:0}
+  .hist .ico{width:34px;height:34px;border-radius:10px;background:#0e1c31;border:1px solid var(--line);
+    display:grid;place-items:center;flex:none;color:var(--brand)}
+  .hist .t{flex:1;min-width:0}
+  .hist .t b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist .t span{font-size:11.5px;color:var(--muted)}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:22px 0}
+
+  /* ── how-to ── */
+  .howto{border-color:#3a4d78;background:linear-gradient(180deg,rgba(56,189,248,.07),rgba(15,26,46,.9))}
+  .cmd{position:relative;background:#07101e;border:1px solid var(--line);border-radius:12px;
+    padding:14px 46px 14px 14px;margin:10px 0;direction:ltr;text-align:left;overflow-x:auto}
+  .cmd pre{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+    color:#cfe6ff;white-space:pre;line-height:1.6}
+  .cmd .copy{position:absolute;inset-inline-end:8px;top:8px;background:#132241;border:1px solid var(--line);
+    color:var(--muted);border-radius:8px;padding:5px 9px;font-size:11px;cursor:pointer}
+  .cmd .copy:hover{color:var(--brand);border-color:#33507e}
+  .steps{margin:0;padding-inline-start:20px;font-size:13.5px;color:#c3d2ec}
+  .steps li{margin-bottom:8px}
+  .note{font-size:12.5px;color:var(--muted);border-inline-start:3px solid var(--warn);
+    padding-inline-start:12px;margin:16px 0 0}
+  .note.ok{border-color:var(--ok)}
+  .note.bad{border-color:var(--bad)}
+
+  /* ── toast ── */
+  #toast{position:fixed;inset-inline:0;bottom:26px;display:flex;justify-content:center;pointer-events:none;z-index:50}
+  #toast div{background:#0b2033;border:1px solid #2f6fa8;color:#d9ecff;padding:12px 20px;border-radius:12px;
+    font-size:13px;box-shadow:0 16px 40px -16px #000;opacity:0;transform:translateY(10px);
+    transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+  #toast div.show{opacity:1;transform:translateY(0)}
+
+  footer{margin-top:26px;font-size:12px;color:#6f81a3;text-align:center;line-height:1.9}
+  footer a{color:#8fb6e6}
+  @media (max-width:560px){
+    .thumb{width:100%}
+    .btn{width:100%}
+    .urlrow .btn{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#04121f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <h1>مُحمِّل الفيديو</h1>
+      <p>أي رابط فيديو — جودة تختارها — الملف على جهازك</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="pill" id="enginePill"><span class="dot"></span><span id="engineText">جارٍ فحص المحرّك…</span></div>
+  </header>
+
+  <!-- ══ الصفحة الرئيسية ══ -->
+  <section class="card">
+    <h2>الصق الرابط</h2>
+    <p class="sub">يوتيوب، تيك توك، إنستجرام، فيسبوك، تويتر/X، فيميو، ساوند كلاود، أو أي رابط فيديو مباشر يدعمه yt-dlp.</p>
+
+    <div class="urlrow">
+      <div class="field">
+        <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="https://www.youtube.com/watch?v=…">
+        <button class="paste" id="pasteBtn" title="لصق من الحافظة" aria-label="لصق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>
+          </svg>
+        </button>
+      </div>
+      <button class="btn btn-primary" id="fetchBtn">جلب المعلومات</button>
+    </div>
+
+    <div class="platforms">
+      <span class="tag">YouTube</span><span class="tag">TikTok</span><span class="tag">Instagram</span>
+      <span class="tag">Facebook</span><span class="tag">X / Twitter</span><span class="tag">Vimeo</span>
+      <span class="tag">SoundCloud</span><span class="tag">رابط MP4 مباشر</span>
+    </div>
+    <p class="hint" id="modeHint">التنزيل الفعلي يتم عبر المحرّك المحلي (yt-dlp) على جهازك.</p>
+
+    <!-- نتيجة الفحص -->
+    <div id="result">
+      <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+      <div class="media">
+        <img class="thumb" id="thumb" alt="" referrerpolicy="no-referrer">
+        <div class="meta">
+          <p class="title" id="rTitle">—</p>
+          <div class="facts">
+            <span id="rPlatform">—</span>
+            <span id="rDuration">—</span>
+            <span id="rAuthor">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label class="lbl" for="quality">الجودة</label>
+          <select id="quality"></select>
+        </div>
+        <div class="control">
+          <label class="lbl" for="cookies">كوكيز المتصفح (لو الموقع طلب تسجيل دخول)</label>
+          <select id="cookies">
+            <option value="">بدون</option>
+            <option value="chrome">Chrome</option>
+            <option value="edge">Edge</option>
+            <option value="firefox">Firefox</option>
+            <option value="brave">Brave</option>
+            <option value="safari">Safari</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="dlBtn">تحميل</button>
+      </div>
+
+      <div id="progress">
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="prow"><span id="pStage">جارٍ التحضير…</span><span id="pStats"></span></div>
+      </div>
+
+      <div id="done">
+        <div class="file" id="dName"></div>
+        <div class="facts" id="dFacts"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-ghost" id="openBtn" style="padding:11px 18px;font-size:13px">افتح المجلد</button>
+          <a class="btn btn-ghost" id="fileLink" style="padding:11px 18px;font-size:13px;text-decoration:none;display:none">تحميل الملف من المحرّك</a>
+        </div>
+      </div>
+
+      <div class="err" id="errBox"></div>
+    </div>
+  </section>
+
+  <!-- ══ سجل التحميلات ══ -->
+  <section class="card">
+    <h2>سجل آخر التحميلات</h2>
+    <p class="sub" id="histSub">آخر الملفات التي نزّلها المحرّك على هذا الجهاز.</p>
+    <ul class="hist" id="histList"></ul>
+    <div class="empty" id="histEmpty">لا يوجد سجل بعد.</div>
+  </section>
+
+  <!-- ══ التشغيل المحلي ══ -->
+  <section class="card howto" id="howto">
+    <h2>إزاي التحميل يشتغل فعلًا</h2>
+    <p class="sub">الصفحة دي مستضافة على GitHub Pages، ودي استضافة ثابتة: مفيش سيرفر ومفيش yt-dlp. التحميل الحقيقي بيتم على جهازك بمحرّك مفتوح المصدر، والصفحة دي بتتصل بيه على <code style="direction:ltr;display:inline-block">127.0.0.1:8765</code>.</p>
+
+    <p style="font-size:13.5px;margin:0 0 6px"><b>١. نزّل المشروع وشغّل المحرّك بأمر واحد:</b></p>
+    <div class="cmd"><button class="copy" data-copy="git clone https://github.com/nxeg/video-downloader.git &amp;&amp; cd video-downloader">نسخ</button><pre>git clone https://github.com/nxeg/video-downloader.git &amp;&amp; cd video-downloader</pre></div>
+    <div class="cmd"><button class="copy" data-copy="bash run-mac-linux.sh">نسخ</button><pre># macOS / Linux
+bash run-mac-linux.sh</pre></div>
+    <div class="cmd"><button class="copy" data-copy="run-windows.bat">نسخ</button><pre>:: Windows
+run-windows.bat</pre></div>
+
+    <p style="font-size:13.5px;margin:16px 0 6px"><b>٢. الصفحة هتفتح لوحدها على</b> <code style="direction:ltr;display:inline-block">http://127.0.0.1:8765</code> <b>وتتحوّل لوضع «متصل».</b></p>
+    <p class="hint" style="margin-top:0">ولو مش عايز تنزّل حاجة، تقدر تحمّل من الطرفية مباشرة:</p>
+    <div class="cmd"><button class="copy" data-copy='python3 engine/dl.py "https://www.youtube.com/watch?v=XXXX" -q 1080'>نسخ</button><pre>python3 engine/dl.py "https://www.youtube.com/watch?v=XXXX" -q 1080</pre></div>
+
+    <p class="note bad"><b>اللي مش بيشتغل على الاستضافة:</b> نسخة GitHub Pages لوحدها مش بتقدر تنزّل أي فيديو — المتصفح ممنوع يقرأ بث فيديو من موقع تاني، ومفيش ffmpeg لدمج الصوت والصورة. أي موقع بيوعدك بتحميل مباشر من صفحة ثابتة من غير سيرفر بيخزّن الفيديو عنده أو بيكذب.</p>
+    <p class="note ok"><b>المسار المضمون:</b> المحرّك المحلي (Python + yt-dlp + ffmpeg) — بيشتغل على ويندوز وماك ولينكس، وبيحمّل بجودات لحد 4K وبيدمج الصوت مع الصورة.</p>
+  </section>
+
+  <footer>
+    استخدمه في المحتوى اللي ليك حق تحميله (محتواك، أو مرخّص مثل Creative Commons) واحترم شروط كل منصة.
+    الأداة مش بتتخطى DRM ولا بتكسر حماية، ومش بتستضيف أي محتوى محمي على السيرفر.
+    <br>مبني على <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> ·
+    <a href="https://github.com/nxeg/video-downloader" target="_blank" rel="noopener">الكود على GitHub</a>
+  </footer>
+</div>
+
+<div id="toast"><div id="toastBody"></div></div>
+
+<script>
+(() => {
+  'use strict';
+  const SAME_ORIGIN = location.port === '8765';
+  const ENGINE = SAME_ORIGIN ? '' : 'http://127.0.0.1:8765';
+  const $ = (id) => document.getElementById(id);
+  let connected = false;
+  let info = null;
+  let jobId = null;
+  let pollTimer = null;
+
+  const HISTORY_KEY = 'vdl.history.v1';
+
+  function toast(msg, ms = 4200) {
+    const box = $('toastBody');
+    box.textContent = msg;
+    box.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => box.classList.remove('show'), ms);
+  }
+
+  function fmtDur(s) {
+    if (!s && s !== 0) return '—';
+    s = Math.round(s);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0');
+  }
+  function fmtBytes(b) {
+    if (!b && b !== 0) return '—';
+    const u = ['بايت', 'ك.ب', 'م.ب', 'ج.ب'];
+    let i = 0, n = b;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return n.toFixed(i ? 1 : 0) + ' ' + u[i];
+  }
+  function fmtSpeed(bps) {
+    if (!bps) return '';
+    return fmtBytes(bps) + '/ث';
+  }
+  function fmtDate(iso) {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  // ── المحرّك ──
+  async function ping() {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 1600);
+      const r = await fetch(ENGINE + '/api/health', { signal: ctl.signal, cache: 'no-store' });
+      clearTimeout(t);
+      if (!r.ok) throw new Error('bad');
+      const h = await r.json();
+      connected = true;
+      $('enginePill').className = 'pill on';
+      $('engineText').textContent = 'المحرّك متصل — ' + (h.yt_dlp ? 'yt-dlp ' + h.yt_dlp : 'جاهز');
+      $('modeHint').textContent = 'متصل بالمحرّك المحلي. التنزيل بيحصل على جهازك ويظهر في المجلد: ' + (h.out_dir || '');
+      $('dlBtn').disabled = false;
+      loadHistory();
+      return true;
+    } catch (e) {
+      connected = false;
+      $('enginePill').className = 'pill off';
+      $('engineText').textContent = 'وضع الاستعراض — المحرّك غير مشغّل';
+      $('modeHint').textContent = 'الصفحة شغالة، لكن التحميل محتاج المحرّك المحلي. شوف خطوات التشغيل تحت.';
+      loadHistory();
+      return false;
+    }
+  }
+
+  function needEngine() {
+    if (connected) return true;
+    document.getElementById('howto').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('التحميل بيتم على جهازك: شغّل المحرّك المحلي الأول (خطوة واحدة تحت).', 5200);
+    return false;
+  }
+
+  // ── فحص الرابط ──
+  async function fetchInfo() {
+    const url = $('url').value.trim();
+    if (!url) { toast('الصق رابط فيديو الأول.'); return; }
+    if (!needEngine()) return;
+
+    $('fetchBtn').disabled = true;
+    $('fetchBtn').textContent = 'بيجيب…';
+    $('errBox').classList.remove('show');
+    try {
+      const r = await fetch(ENGINE + '/api/info', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await r.json();
+      if (!r.ok || data.error) throw new Error(data.error || 'فشل الفحص');
+      info = data;
+      renderInfo(data);
+    } catch (e) {
+      showError(e.message);
+    } finally {
+      $('fetchBtn').disabled = false;
+      $('fetchBtn').textContent = 'جلب المعلومات';
+    }
+  }
+
+  function renderInfo(d) {
+    $('result').classList.add('show');
+    $('done').classList.remove('show');
+    $('progress').classList.remove('show');
+    $('rTitle').textContent = d.title || 'بدون عنوان';
+    $('rPlatform').textContent = d.extractor || '—';
+    $('rDuration').textContent = d.duration ? fmtDur(d.duration) : 'مدة غير معروفة';
+    $('rAuthor').textContent = d.uploader || '';
+    if (d.thumbnail) { $('thumb').src = d.thumbnail; $('thumb').style.display = ''; }
+    else { $('thumb').style.display = 'none'; }
+
+    const sel = $('quality');
+    sel.innerHTML = '';
+    (d.qualities || []).forEach(q => {
+      const o = document.createElement('option');
+      o.value = q.key;
+      o.textContent = q.label;
+      sel.appendChild(o);
+    });
+    if (!(d.qualities || []).length) {
+      const o = document.createElement('option');
+      o.value = 'best'; o.textContent = 'أفضل جودة متاحة';
+      sel.appendChild(o);
+    }
+    if (d.drm) {
+      showError('الرابط ده محمي بـ DRM (تشفير). الأداة مش بتتخطى DRM، ومش هينزل.');
+      $('dlBtn').disabled = true;
+    } else {
+      $('dlBtn').disabled = false;
+    }
+  }
+
+  function showError(msg) {
+    $('errBox').classList.add('show');
+    $('errBox').textContent = msg;
+  }
+
+  // ── التحميل ──
+  async function startDownload() {
+    if (!info) { toast('اعمل «جلب المعلومات» الأول.'); return; }
+    if (!needEngine()) return;
+    const url = $('url').value.trim();
+    const quality = $('quality').value;
+    const cookies = $('cookies').value;
+
+    $('errBox').classList.remove('show');
+    $('done').classList.remove('show');
+    $('dlBtn').disabled = true;
+    $('progress').classList.add('show');
+    setProgress(0, 'بيبدأ التحميل…', '');
+
+    try {
+      const r = await fetch(ENGINE + '/api/download', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, quality, cookies: cookies || null, portrait: !!(info && info.portrait) })
+      });
+      const data = await r.json();
+      if (!r.ok || data.error) throw new Error(data.error || 'فشل بدء التحميل');
+      jobId = data.job_id;
+      poll();
+    } catch (e) {
+      $('dlBtn').disabled = false;
+      $('progress').classList.remove('show');
+      showError(e.message);
+    }
+  }
+
+  function setProgress(pct, stage, stats) {
+    $('barFill').style.width = Math.max(0, Math.min(100, pct)) + '%';
+    if (stage) $('pStage').textContent = stage;
+    $('pStats').textContent = stats || '';
+  }
+
+  async function poll() {
+    clearTimeout(pollTimer);
+    try {
+      const r = await fetch(ENGINE + '/api/job/' + jobId, { cache: 'no-store' });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'خطأ');
+      if (j.status === 'downloading') {
+        setProgress(j.progress || 0, 'بيحمّل…', [j.progress ? j.progress.toFixed(1) + '%' : '', fmtSpeed(j.speed), j.eta ? 'باقي ' + fmtDur(j.eta) : ''].filter(Boolean).join(' · '));
+      } else if (j.status === 'processing') {
+        setProgress(j.progress || 100, 'بيدمج الصوت مع الصورة…', '');
+      } else if (j.status === 'finished') {
+        setProgress(100, 'خلص', '');
+        showDone(j);
+        $('dlBtn').disabled = false;
+        loadHistory();
+        return;
+      } else if (j.status === 'error') {
+        $('progress').classList.remove('show');
+        $('dlBtn').disabled = false;
+        showError(j.error || 'فشل التحميل');
+        return;
+      }
+      pollTimer = setTimeout(poll, 900);
+    } catch (e) {
+      $('progress').classList.remove('show');
+      $('dlBtn').disabled = false;
+      showError(e.message);
+    }
+  }
+
+  function showDone(j) {
+    $('done').classList.add('show');
+    $('dName').textContent = j.filename || '—';
+    $('dFacts').textContent = [fmtBytes(j.filesize), j.duration ? 'المدة ' + fmtDur(j.duration) : '', j.resolution || '', j.path || ''].filter(Boolean).join(' · ');
+    if (j.note) { $('dFacts').textContent += ' — ' + j.note; }
+    $('openBtn').onclick = async () => {
+      try {
+        await fetch(ENGINE + '/api/reveal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ job_id: jobId }) });
+        toast('اتفتح مجلد الملف على جهازك.');
+      } catch (e) { toast('مش قادر أفتح المجلد من المتصفح.'); }
+    };
+    const link = $('fileLink');
+    link.href = ENGINE + '/api/file/' + jobId;
+    link.style.display = '';
+  }
+
+  // ── السجل ──
+  async function loadHistory() {
+    const list = $('histList');
+    const empty = $('histEmpty');
+    list.innerHTML = '';
+    let items = [];
+    if (connected) {
+      try {
+        const r = await fetch(ENGINE + '/api/history', { cache: 'no-store' });
+        const d = await r.json();
+        items = (d.items || []).map(x => ({
+          title: x.title || x.filename, filename: x.filename, size: x.filesize,
+          when: x.finished_at, resolution: x.resolution
+        }));
+        $('histSub').textContent = 'آخر الملفات التي نزّلها المحرّك على هذا الجهاز.';
+      } catch (e) { items = []; }
+    } else {
+      try { items = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) { items = []; }
+      $('histSub').textContent = 'وضع الاستعراض: الروابط اللي حاولت تحمّلها من المتصفح (الملفات مش بتنزل من غير المحرّك).';
+    }
+    if (!items.length) { empty.style.display = ''; return; }
+    empty.style.display = 'none';
+    items.slice(0, 10).forEach(it => {
+      const li = document.createElement('li');
+      const t = document.createElement('div');
+      t.className = 't';
+      const b = document.createElement('b');
+      b.textContent = it.title || it.filename || 'ملف';
+      const s = document.createElement('span');
+      s.textContent = [it.size ? fmtBytes(it.size) : '', it.resolution || '', fmtDate(it.when)].filter(Boolean).join(' · ');
+      t.appendChild(b); t.appendChild(s);
+      const ico = document.createElement('div');
+      ico.className = 'ico';
+      ico.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>';
+      li.appendChild(ico); li.appendChild(t);
+      list.appendChild(li);
+    });
+  }
+
+  function rememberAttempt(url) {
+    if (connected) return;
+    let items = [];
+    try { items = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) {}
+    items.unshift({ title: url, when: new Date().toISOString() });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 20)));
+    loadHistory();
+  }
+
+  // ── ربط الأحداث ──
+  $('fetchBtn').addEventListener('click', fetchInfo);
+  $('url').addEventListener('keydown', (e) => { if (e.key === 'Enter') fetchInfo(); });
+  $('dlBtn').addEventListener('click', startDownload);
+  $('pasteBtn').addEventListener('click', async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) { $('url').value = txt.trim(); toast('اتلصق الرابط.'); }
+      else toast('الحافظة فاضية.');
+    } catch (e) { toast('المتصفح منع القراءة من الحافظة — الصق يدوي (Ctrl+V).'); }
+  });
+  document.querySelectorAll('.copy').forEach(b => {
+    b.addEventListener('click', async () => {
+      const txt = b.getAttribute('data-copy').replace(/&amp;/g, '&');
+      try { await navigator.clipboard.writeText(txt); b.textContent = 'اتنسخ ✓'; setTimeout(() => b.textContent = 'نسخ', 1600); }
+      catch (e) { toast('مش قادر أنسخ — انسخ من الصندوق.'); }
+    });
+  });
+
+  // لينك مباشر: ?url=...&auto=1  (يفتح الصفحة والرابط متعبّي، ويجيب المعلومات لوحده)
+  const params = new URLSearchParams(location.search);
+  const deepUrl = params.get('url');
+  if (deepUrl) { $('url').value = deepUrl.trim(); }
+
+  ping().then((ok) => {
+    if (ok && deepUrl && params.get('auto')) fetchInfo();
+  });
+  setInterval(() => { if (!connected) ping(); }, 6000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+name: تحميل فيديو من السحابة (اختياري)
+
+# مسار مجاني بديل: بينفّذ التحميل على شبكة GitHub ويرفع الملف كـ artifact.
+# تشغيله: تبويب Actions → "تحميل فيديو من السحابة" → Run workflow.
+# ملاحظة بصراحة: بعض المواقع (يوتيوب/تيك توك) بتحجب شبكات السيرفرات،
+# فالمسار المضمون يفضل المحرّك المحلي على جهازك. شوف VERIFIED.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "رابط الفيديو"
+        required: true
+        type: string
+      quality:
+        description: "الجودة"
+        required: true
+        default: best
+        type: choice
+        options:
+          - best
+          - 2160
+          - 1440
+          - 1080
+          - 720
+          - 480
+          - 360
+          - audio
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: تثبيت yt-dlp و ffmpeg
+        run: |
+          python -m pip install -U pip
+          python -m pip install -U yt-dlp
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: التحميل
+        run: |
+          mkdir -p out
+          python engine/dl.py "${{ inputs.url }}" -q "${{ inputs.quality }}" -o out
+
+      - name: عرض تفاصيل الملف
+        run: |
+          ls -lh out
+          for f in out/*; do
+            echo "== $f"
+            ffprobe -v error -show_entries format=duration,size,format_name -show_entries stream=codec_type,codec_name,width,height -of default=nw=1 "$f"
+          done
+
+      - name: رفع الملف
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: out/
+          retention-days: 7
+          if-no-files-found: error

@@ -118,6 +118,18 @@ python3 engine/dl.py "https://framatube.org/w/j4aK8bFbLAJuyMwueUf2bF" -o /tmp/vd
 `https://nxeg.github.io/video-downloader/` رجّع HTTP 200 وبيفتح بالواجهة العربية
 في وضع «المحرّك غير مشغّل» (اللقطة: `proof/ui-pages-static.png`).
 
+## 9) أمر التشغيل المحلي — ✅ اتحقق على لينكس، ⚠️ ويندوز غير متحقّق
+
+شغّلنا `bash run-mac-linux.sh` من نسخة نضيفة (بدون `.venv` سابق):
+
+- عمل بيئة افتراضية `.venv` وثبّت yt-dlp من `requirements.txt` تلقائيًا.
+- شغّل المحرّك، و`GET /api/health` رجّع:
+  `{"ok": true, "yt_dlp": "2026.10.21", "ffmpeg": true, "ffprobe": true}`.
+
+`run-windows.bat` فيه نفس المنطق (يبحث عن `py`/`python`، يعمل `.venv`، يثبّت yt-dlp،
+يشغّل المحرّك) لكن **ما جرّبناهوش على ويندوز** لأن بيئة الاختبار لينكس. أي مشكلة في
+مسار ويندوز هتظهر عند أول تشغيل هناك.
+
 ---
 
 ## الخلاصة بصراحة
@@ -130,3 +142,4 @@ python3 engine/dl.py "https://framatube.org/w/j4aK8bFbLAJuyMwueUf2bF" -o /tmp/vd
 | تيك توك | ⚠️ نفس الحالة |
 | تحميل من GitHub Pages لوحدها | ❌ مستحيل تقنيًا، ومذكور صراحة في الصفحة والREADME |
 | مسار سحابي مجاني (GitHub Actions) | ✅ متحقّق على PeerTube (ملف 3.4 MB، h264/aac) · ❌ يوتيوب محجوب من شبكة GitHub كمان |
+| أمر التشغيل المحلي `run-mac-linux.sh` | ✅ متحقّق (بيئة افتراضية + تثبيت + تشغيل) · `run-windows.bat` غير متحقّق (مفيش ويندوز) |

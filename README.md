@@ -83,8 +83,9 @@ python3 engine/dl.py "https://www.youtube.com/watch?v=XXXX" --cookies chrome
 
 **مسار سحابي مجاني (اختياري):** ملف `.github/workflows/download.yml` بيخلّي
 GitHub Actions ينزّل رابط ويرفع الملف كـ artifact (تبويب Actions → Run workflow).
-ده مجاني على الريبو العام، لكن: بينفّذ على شبكة GitHub، وبياخد دقيقة أو أكتر،
-والملف بيتحفظ 90 يوم كـ artifact. شوف VERIFIED.md لنتيجة الاختبار الفعلي للمسار ده.
+اتحقّقنا منه فعليًا: نزّل فيديو PeerTube ورفعه كـ artifact (3.4 MB، h264/aac).
+لكن: بينفّذ على شبكة GitHub، وبياخد دقيقة أو أكتر، والملف بيتحفظ 7 أيام كـ artifact.
+ويوتيوب بيمنع شبكة GitHub كمان (اختبرناه وطلع نفس رد «تأكيد إنك مش بوت»).
 
 ---
 

@@ -89,6 +89,35 @@ python3 engine/dl.py "https://framatube.org/w/j4aK8bFbLAJuyMwueUf2bF" -o /tmp/vd
 لقطات الشاشة في `proof/` داخل الريبو: `ui-connected.png` (محرّك متصل)،
 و`frame-peertube-1080x1920.jpg` / `frame-direct-mp4-1280x720.jpg` (فريمات من الملفات اللي نزلت).
 
+## 7) المسار السحابي المجاني (GitHub Actions) — ✅ اشتغل على فيديو حقيقي، ❌ على يوتيوب
+
+شغّلنا الـ workflow `download.yml` مرتين من تبويب Actions في الريبو نفسه:
+
+**(أ) PeerTube — نجح:** رابط `https://framatube.org/w/j4aK8bFbLAJuyMwueUf2bF` بجودة `720`.
+الـ run خلص بنجاح، ونزّلنا الـ artifact نفسه وتأكدنا منه بـ ffprobe:
+
+| البند | القيمة |
+|---|---|
+| الـ artifact | `video` — 3,390,054 بايت (zip) |
+| الملف جوه | `14 - Ralf D. Müller [j4aK8bFbLAJuyMwueUf2bF].mp4` |
+| الحجم | 3,457,490 بايت |
+| المدة | 33.382 ثانية |
+| الدقة | 480×854 (أقصى متاح ≤720 للفيديو الرأسي ده) |
+| الفيديو/الصوت | h264 / aac |
+
+**(ب) يوتيوب — فشل:** نفس فيديو يوتيوب رجّع من شبكة GitHub نفس رسالة
+«Sign in to confirm you're not a bot»، والـ workflow طلع بفشل واضح (exit 1)
+مع الرسالة العربية اللي بيولّدها المحرّك. يعني حتى شبكة GitHub محجوبة عند يوتيوب.
+
+خلاصة المسار السحابي: **شغال** للمواقع اللي بتسمح (زي PeerTube/archive.org/ملفات
+مباشرة)، و**مش مضمون** ليوتيوب وتيك توك، وبياخد دقيقة+ لكل تحميل، والملف بيتحفظ
+7 أيام بس كـ artifact. المحرّك المحلي يفضل المسار المضمون.
+
+## 8) استضافة الصفحة — ✅ متحقّقة
+
+`https://nxeg.github.io/video-downloader/` رجّع HTTP 200 وبيفتح بالواجهة العربية
+في وضع «المحرّك غير مشغّل» (اللقطة: `proof/ui-pages-static.png`).
+
 ---
 
 ## الخلاصة بصراحة
@@ -100,3 +129,4 @@ python3 engine/dl.py "https://framatube.org/w/j4aK8bFbLAJuyMwueUf2bF" -o /tmp/vd
 | يوتيوب | ⚠️ مدعوم في الكود، غير متحقّق من بيئة السيرفر (حجب IP). متوقع يشتغل على جهاز المستخدم |
 | تيك توك | ⚠️ نفس الحالة |
 | تحميل من GitHub Pages لوحدها | ❌ مستحيل تقنيًا، ومذكور صراحة في الصفحة والREADME |
+| مسار سحابي مجاني (GitHub Actions) | ✅ متحقّق على PeerTube (ملف 3.4 MB، h264/aac) · ❌ يوتيوب محجوب من شبكة GitHub كمان |
